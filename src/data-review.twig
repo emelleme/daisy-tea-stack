@@ -1,0 +1,187 @@
+---
+title: 'Data Review'
+---
+
+{% extends "_includes/layout.twig" %}
+
+{% block body %}
+  <main class="container mx-auto py-8 px-4" x-data="dataReviewComponent()">
+    <div class="prose max-w-none mb-8">
+      <h1>Data Review</h1>
+      <p>Review your processed data including clients, locations, products, and sales transactions.</p>
+    </div>
+
+    <div class="tabs tabs-boxed mb-6">
+      <a class="tab" :class="{ 'tab-active': activeTab === 'clients' }" @click="setTab('clients')">Clients</a>
+      <a class="tab" :class="{ 'tab-active': activeTab === 'locations' }" @click="setTab('locations')">Locations</a>
+      <a class="tab" :class="{ 'tab-active': activeTab === 'products' }" @click="setTab('products')">Products</a>
+      <a class="tab" :class="{ 'tab-active': activeTab === 'sales' }" @click="setTab('sales')">Sales</a>
+    </div>
+
+    <!-- Clients Tab -->
+    <div x-show="activeTab === 'clients'" x-transition>
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title">Clients</h2>
+          <div x-show="!clients || clients.length === 0" class="text-center py-8">
+            <p class="text-gray-500">No clients found</p>
+          </div>
+          <div x-show="clients && clients.length > 0" class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="client in clients" :key="client.client_id">
+                  <tr>
+                    <td x-text="client.name"></td>
+                    <td>
+                      <button class="btn btn-sm btn-ghost" @click="viewClientLocations(client.client_id)">View Locations</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Locations Tab -->
+    <div x-show="activeTab === 'locations'" x-transition>
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title">Locations</h2>
+          <div class="mb-4">
+            <select x-model="selectedClient" @change="loadLocations()" class="select select-bordered">
+              <option value="">All Clients</option>
+              <template x-for="client in clients" :key="client.client_id">
+                <option :value="client.client_id" x-text="client.name"></option>
+              </template>
+            </select>
+          </div>
+          <div x-show="!locations || locations.length === 0" class="text-center py-8">
+            <p class="text-gray-500">No locations found</p>
+          </div>
+          <div x-show="locations && locations.length > 0" class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Address</th>
+                  <th>POP System</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="location in locations" :key="location.location_id">
+                  <tr>
+                    <td x-text="location.name"></td>
+                    <td x-text="location.address || 'N/A'"></td>
+                    <td x-text="location.pos_system || 'N/A'"></td>
+                    <td>
+                      <button class="btn btn-sm btn-ghost" @click="viewLocationSales(location.location_id)">View Sales</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Tab -->
+    <div x-show="activeTab === 'products'" x-transition>
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title">Products</h2>
+          <div class="mb-4 flex gap-4">
+            <input type="text" x-model="productSearch" @input="loadProducts()" placeholder="Search products" class="input input-bordered flex-1" />
+            <select x-model="selectedCategory" @change="loadProducts()" class="select select-bordered">
+              <option value="">All Categories</option>
+              <template x-for="category in productCategories" :key="category">
+                <option :value="category" x-text="category"></option>
+              </template>
+            </select>
+          </div>
+          <div x-show="!products || products.length === 0" class="text-center py-8">
+            <p class="text-gray-500">No products found</p>
+          </div>
+          <div x-show="products && products.length > 0" class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Canonical Name</th>
+                  <th>Category</th>
+                  <th>Subcategory</th>
+                  <th>Supplier</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="product in products" :key="product.product_id">
+                  <tr>
+                    <td x-text="product.canonical_name"></td>
+                    <td x-text="product.category || 'N/A'"></td>
+                    <td x-text="product.subcategory || 'N/A'"></td>
+                    <td x-text="product.supplier || 'N/A'"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sales Tab -->
+    <div x-show="activeTab === 'sales'" x-transition>
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title">Sales Transactions</h2>
+          <div class="mb-4 flex gap-4">
+            <select x-model="selectedLocation" class="select select-bordered">
+              <option value="">All Locations</option>
+              <template x-for="location in locations" :key="location.location_id">
+                <option :value="location.location_id" x-text="location.name"></option>
+              </template>
+            </select>
+            <button @click="loadSales()" class="btn btn-primary">Load Sales</button>
+          </div>
+          <div x-show="!sales || sales.length === 0" class="text-center py-8">
+            <p class="text-gray-500">No sales data found</p>
+          </div>
+          <div x-show="sales && sales.length > 0" class="overflow-x-auto">
+            <table class="table table-zebra">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Location</th>
+                  <th>Total Amount</th>
+                  <th>Guest Count</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="sale in sales" :key="sale.sale_id">
+                  <tr>
+                    <td x-text="new Date(sale.transaction_ts).toLocaleDateString()"></td>
+                    <td x-text="sale.location_id"></td>
+                    <td x-text="'$' + sale.total_amount.toFixed(2)"></td>
+                    <td x-text="sale.guest_count"></td>
+                    <td>
+                      <button class="btn btn-sm btn-ghost" @click="viewSaleItems(sale.sale_id)">View Items</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+{% endblock %}

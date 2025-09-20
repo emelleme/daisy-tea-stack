@@ -1,5 +1,8 @@
 export default [
-  { name: 'Page 1', route: '/page-1/' },
-  { name: 'Page 2', route: '/page-2/' },
-  { name: 'Page 3', route: '/page-3/' },
+  { name: 'Dashboard', route: '/' },
+  { name: 'Data Review', route: '/data-review/' },
+  { name: 'Analytics', route: '/analytics/' },
+  { name: 'Uploads', route: '/uploads/' },
+  { name: 'Processing', route: '/process/' },
+  { name: 'Settings', route: '/settings/' },
 ]
