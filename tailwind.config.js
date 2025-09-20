@@ -3,7 +3,7 @@ export default {
   content: ["./src/**/*.{html,js,twig,md}"],
   daisyui: {
     themes: [
-      "corporate",
+      "all",
       {
         corporate: {
           "primary": "#1e40af",
