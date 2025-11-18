@@ -3,9 +3,12 @@
 @import './components.css' layer(components);
 @import './utilities.css' layer(utilities);
 
-@plugin "@tailwindcss/forms";
-@plugin "@tailwindcss/typography";
-@plugin "daisyui"{themes: all;};
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+@plugin "daisyui" {
+  themes: retro --default, dark --prefersdark;
+  logs: false;
+}
 
 @utility container {
 	margin-inline: auto;
