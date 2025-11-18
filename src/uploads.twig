@@ -1,0 +1,51 @@
+---
+title: 'Home'
+---
+
+{% extends "_includes/layout.twig" %}
+
+{% block body %}
+  <main class="container py-16" x-data="uploadComponent()">
+    <div class="prose max-w-none">
+      <h1>Upload Spreadsheet for Analysis</h1>
+      <p>Select a spreadsheet file to upload and process. The system will analyze the data and return the results.</p>
+    </div>
+
+    <div class="card w-full bg-base-100 shadow-xl my-8">
+      <div class="card-body">
+        <h2 class="card-title">File Upload</h2>
+        <div x-show="!uploading && !result">
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Spreadsheet File</span>
+            </label>
+            <input type="file" @change="file = $event.target.files[0]" class="file-input file-input-bordered w-full" />
+          </div>
+          <div class="card-actions justify-end mt-4">
+            <button @click="uploadFile" class="btn btn-primary" :disabled="!file">Upload and Process</button>
+          </div>
+        </div>
+        <div x-show="uploading">
+          <div class="flex items-center">
+            <span class="loading loading-spinner loading-lg"></span>
+            <span class="ml-4">Uploading and processing...</span>
+          </div>
+        </div>
+        <div x-show="result">
+          <h3 class="text-xl font-bold mb-4">Processing Result</h3>
+          <div class="alert" :class="{ 'alert-success': result.success, 'alert-error': !result.success }">
+            <div>
+              <span x-text="result.message"></span>
+            </div>
+          </div>
+          <div x-show="result.data" class="mt-4">
+            <pre class="bg-gray-800 text-white p-4 rounded-lg"><code x-text="JSON.stringify(result.data, null, 2)"></code></pre>
+          </div>
+          <div class="card-actions justify-end mt-4">
+            <button @click="reset" class="btn">Upload Another File</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+{% endblock %}

@@ -39,17 +39,25 @@
         </a>
       </div>
     </div>
-    <div class="flex flex-wrap justify-center space-x-6 py-4 lg:hidden">
+    <a class="btn btn-ghost normal-case text-xl">c2lconsult</a>
+  </div>
+  <div class="navbar-center hidden lg:flex">
+    <ul class="menu menu-horizontal px-1">
       {% for item in navigation %}
-        <a
-          href="{{ item.route }}"
-          class="{{
-            page.url == item.route ? 'font-black' : 'font-medium'
-          }} text-base text-white hover:text-indigo-50"
-        >
-          {{ item.name }}
-        </a>
+        <li><a href="{{ item.route }}" class="{{ page.url == item.route ? 'active' : '' }}">{{ item.name }}</a></li>
       {% endfor %}
+    </ul>
+  </div>
+  <div class="navbar-end">
+    <div class="dropdown dropdown-end">
+      <label tabindex="0" class="btn btn-ghost m-1">Theme</label>
+      <ul tabindex="0" class="dropdown-content z-10 menu p-2 shadow bg-base-100 rounded-box w-52">
+        <li><a onclick="document.documentElement.setAttribute('data-theme', 'corporate')">Corporate</a></li>
+        <li><a onclick="document.documentElement.setAttribute('data-theme', 'light')">Light</a></li>
+        <li><a onclick="document.documentElement.setAttribute('data-theme', 'dark')">Dark</a></li>
+        <li><a onclick="document.documentElement.setAttribute('data-theme', 'cupcake')">Cupcake</a></li>
+      </ul>
     </div>
-  </nav>
+    <a href="https://github.com/protod3v/daisy-tea-stack" class="btn">View on GitHub</a>
+  </div>
 </header>
